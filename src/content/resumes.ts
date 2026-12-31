@@ -12,8 +12,7 @@ export const resumesPage: ResumesPageCopy = {
 };
 
 // Résumé variants. Every variant is generated from src/content by src/lib/resume.ts; nothing
-// here is a new fact. Polyglot is the
-// default (/resume) and its summary is also profile.summary.
+// here is a new fact. Polyglot is the default (/resume) and its summary is also profile.summary.
 export const resumes: ResumeVariant[] = [
   {
     id: "polyglot",

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { experience, projects, resumes } from "@/content";
 import { findDiscretionLeaks } from "@/lib/discretion";
 import {
@@ -81,14 +81,13 @@ describe("resolveResume", () => {
   });
 
   it("no phone line when RESUME_PHONE is unset", () => {
-    const saved = process.env.RESUME_PHONE;
-    process.env.RESUME_PHONE = "";
+    vi.stubEnv("RESUME_PHONE", "");
     try {
       expect(
         resolveResume("go", { includePhone: true }).contact.phone,
       ).toBeUndefined();
     } finally {
-      process.env.RESUME_PHONE = saved;
+      vi.unstubAllEnvs();
     }
   });
 

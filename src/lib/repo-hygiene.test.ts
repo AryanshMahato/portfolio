@@ -7,10 +7,9 @@ const tracked = () =>
 
 describe("repo hygiene", () => {
   it("no node_modules path is tracked (workspace packages included)", () => {
-    const tracked = execSync("git ls-files", { encoding: "utf8" })
-      .split("\n")
-      .filter((f) => f.split("/").includes("node_modules"));
-    expect(tracked).toEqual([]);
+    expect(
+      tracked().filter((f) => f.split("/").includes("node_modules")),
+    ).toEqual([]);
   });
 
   // Specs, plans and other notes live in the private portfolio-docs repo, cloned into
@@ -37,7 +36,9 @@ describe("repo hygiene", () => {
       (f) =>
         !allowed.has(f) &&
         existsSync(f) &&
-        readFileSync(f, "utf8").includes("docs/superpowers"),
+        /docs\/(superpowers|content|design)\/|docs\/launch-checklist\.md/.test(
+          readFileSync(f, "utf8"),
+        ),
     );
     expect(hits).toEqual([]);
   });
