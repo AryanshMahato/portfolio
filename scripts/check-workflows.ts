@@ -186,6 +186,27 @@ if (rel) {
   }
 }
 
+// Every action runs on Node 24: older majors of these actions still target the deprecated Node 20.
+const minMajor: Record<string, number> = {
+  "actions/checkout": 7,
+  "actions/upload-artifact": 7,
+  "actions/download-artifact": 8,
+};
+for (const file of [
+  ".github/workflows/ci.yml",
+  ".github/workflows/release.yml",
+  ".github/workflows/docs-links.yml",
+]) {
+  const text = await readFile(file, "utf8").catch(() => "");
+  for (const m of text.matchAll(/uses:\s*([\w-]+\/[\w-]+)@v(\d+)/g)) {
+    const min = minMajor[m[1]];
+    expect(
+      min === undefined || Number(m[2]) >= min,
+      `${file}: ${m[1]}@v${m[2]} is older than v${min} (Node 20)`,
+    );
+  }
+}
+
 if (failures.length) {
   console.error(failures.map((f) => `- ${f}`).join("\n"));
   process.exit(1);

@@ -31,7 +31,7 @@ jobs:
             echo "::error::$TAG is not release/YYYY-MM-DD or release/YYYY-MM-DD-N"
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -53,7 +53,7 @@ jobs:
     steps:
       # A clean checkout, so no local build output is uploaded; Vercel builds it with the
       # project's own environment variables.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm install --global vercel@latest
       - id: deploy
         name: Deploy to Vercel
@@ -91,7 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -101,7 +101,7 @@ jobs:
         env:
           STAGED_URL: ${{ needs.stage.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: compare
           path: release-out/
@@ -111,7 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -129,7 +129,7 @@ jobs:
           bun scripts/lighthouse.ts "$URL/" --staged --out release-out/lighthouse-1-home.json || status=1
           bun scripts/lighthouse.ts "$URL/work/$slug" --staged --out release-out/lighthouse-2-case-study.json || status=1
           exit $status
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse
@@ -144,14 +144,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: release-out
           merge-multiple: true
