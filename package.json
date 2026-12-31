@@ -1,0 +1,68 @@
+{
+  "name": "aryansh-dev",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun run build:resumes && next dev",
+    "build": "bun run build:resumes && next build",
+    "start": "next start",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "check:workflows": "bun scripts/check-workflows.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "vendor:devicon": "bun scripts/vendor-devicon.ts",
+    "lighthouse": "bun scripts/lighthouse.ts",
+    "vendor:uses-logos": "bun scripts/vendor-uses-logos.ts",
+    "diagram:preview": "bun packages/diagram/preview/server.ts",
+    "build:world-dots": "bun scripts/build-world-dots.ts",
+    "build:resumes": "bun scripts/build-resumes.ts",
+    "vendor:og-fonts": "bun scripts/vendor-og-fonts.ts"
+  },
+  "dependencies": {
+    "@aryansh/diagram": "workspace:*",
+    "@react-pdf/renderer": "^4.9.2",
+    "cmdk": "^1.1.1",
+    "docx": "^9.22.0",
+    "lucide-react": "^1.80.0",
+    "motion": "^14.14.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "simple-icons": "^16.38.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.2",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/topojson-client": "^3.1.5",
+    "devicon": "^2.18.0",
+    "happy-dom": "^20.0.0",
+    "jszip": "^3.10.2",
+    "lighthouse": "^13.6.0",
+    "mammoth": "^1.13.1",
+    "tailwindcss": "4.3.3",
+    "topojson-client": "^3.1.0",
+    "typescript": "^5",
+    "unpdf": "^3.1.1",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.1",
+    "world-atlas": "^2.0.2"
+  },
+  "packageManager": "bun@1.4.5",
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "workspaces": [
+    "packages/*"
+  ]
+}

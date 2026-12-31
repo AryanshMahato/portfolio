@@ -1,0 +1,42 @@
+// Partner Lifecycle Platform.
+diagram "Partner Lifecycle Platform" {
+  highlightOnHover: true
+  // No groups: with them the phone layout is too wide for the 11px floor.
+  steps: scroll
+}
+
+node web "Partner portal" { radius: 10, hover: "React app for partner, contract and deal management" }
+node gateway "API gateway" { hover: "Single entry point that routes to domain services" }
+node auth "Auth service" { hover: "Sign-in, roles and permissions across every module" }
+node users "User service" { hover: "Users, teams and their access" }
+node partners "Partner service" { hover: "Company profiles and partner data" }
+node contracts "Contract service" { hover: "Drafting, comments, revisions, approvals and signing" }
+node deals "Deal service" { hover: "Creating, offering, negotiating and paying deals" }
+node integrations "Integration service" { hover: "Two-way sync with external systems, retries and reconciliation" }
+node db "RDS" { shape: cylinder, hover: "Relational data for every domain" }
+node s3 "S3" { shape: cylinder, hover: "Contract documents and attachments" }
+node tracker "Issue tracker" { style: external, hover: "Contract reviews with legal teams" }
+node crm "CRM" { style: external, hover: "Deal records" }
+node bi "BI platform" { style: external, hover: "Partner and deal analytics" }
+
+web -> gateway "API calls"
+gateway -> auth "verify identity and role"
+gateway -> users "user and team data"
+gateway -> partners "company profiles"
+gateway -> contracts "contract actions"
+gateway -> deals "deal actions"
+partners -> db "read and write"
+contracts -> db "read and write"
+deals -> db "read and write"
+contracts -> s3 "store documents"
+contracts -> integrations "contract state changed" { flow: event }
+deals -> integrations "deal state changed" { flow: event }
+integrations -> tracker "sync legal reviews"
+tracker -> integrations "review updates (webhook)" { flow: event }
+integrations -> crm "sync deals"
+integrations -> bi "analytics feed" { flow: stream }
+
+step "One portal" { web, gateway }
+step "Secure by default" { auth, users }
+step "The core domains" { partners, contracts, deals, db, s3 }
+step "Connected to everything" { integrations, tracker, crm, bi }

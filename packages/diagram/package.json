@@ -1,0 +1,26 @@
+{
+  "name": "@aryansh/diagram",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./enhance": "./src/enhance.ts",
+    "./react": "./src/react.tsx",
+    "./diagram.css": "./src/diagram.css"
+  },
+  "dependencies": {
+    "elkjs": "^0.12.2"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "happy-dom": "^20.0.0"
+  }
+}

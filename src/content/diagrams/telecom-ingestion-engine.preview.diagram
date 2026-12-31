@@ -1,0 +1,19 @@
+// Telecom Ingestion Engine (home preview): the simplified version of the case-study diagram.
+diagram "Telecom Ingestion Engine" {
+  highlightOnHover: true
+  labels: none
+}
+
+node manager "config manager" { hover: "Builds pipeline configs and pushes them to the services" }
+node warehouse "warehouse" { shape: cylinder, style: external, hover: "Source data, pulled on a schedule" }
+node adapter "adapter" { hover: "Pulls and batches the data per window" }
+node compute "compute" { hover: "Computes results from each batch" }
+node temporal "temporal" { style: accent, hover: "Schedules every workflow; workers scale on its queue" }
+node results "results db" { shape: cylinder, style: external, hover: "Computed results" }
+
+manager -> adapter
+manager -> compute
+warehouse -> adapter { flow: stream }
+adapter -> compute { flow: stream }
+compute -> results { flow: stream }
+temporal -> adapter

@@ -1,0 +1,37 @@
+// Telecom Ingestion Engine: case-study diagram. Third-party products are shown by category,
+// except Temporal.
+diagram "Telecom Ingestion Engine" {
+  highlightOnHover: true
+  steps: scroll
+}
+
+node builder "Config builder" { hover: "Web app where users build pipeline configs and apply them" }
+node manager "Config manager" { hover: "Keeps every config in its own database; on apply, builds the JSON, publishes it to blob storage and pushes it to the services" }
+node temporal "Temporal" { style: accent, hover: "Holds the schedules and starts each workflow on its tick; workers scale on its queue depth" }
+node adapter "Adapter service" { hover: "Pulls each configured store on its schedule and batches the data per window" }
+node compute "Compute service" { hover: "Computes results from each batch, as the config says" }
+node warehouse "Data warehouse" { shape: cylinder, style: external, hover: "Source data, pulled on a schedule" }
+node results "Relational DB" { shape: cylinder, style: external, hover: "Computed results" }
+node ci "CI pipeline" { style: external, hover: "Lint, unit and integration tests, image build and push, then the test harness; a GitOps tool deploys the new images to Kubernetes" }
+node ingestion "Ingestion service" { hover: "Pushes test configs through the config manager" }
+node validation "Validation service" { hover: "Checks the output and performance metrics of every service" }
+
+group harness "Test harness" { ingestion, validation }
+
+builder -> manager "save and apply"
+manager -> adapter "push config"
+manager -> compute "push config"
+adapter <-> temporal "schedules and ticks"
+compute -> temporal "register as worker"
+warehouse -> adapter "scheduled pulls" { flow: stream }
+adapter -> compute "batches per window" { flow: stream }
+compute -> results "computed results" { flow: stream }
+ci -> ingestion "trigger tests" { flow: event }
+ingestion -> manager "push test config"
+compute -> validation "output and metrics" { flow: event }
+
+step "Configs from a builder" { builder, manager }
+step "Apply in one step" { manager, adapter, compute }
+step "Scheduled by Temporal" { temporal, adapter, compute }
+step "Batches per window" { warehouse, adapter, compute, results }
+step "Tested on every change" { ci, ingestion, validation }

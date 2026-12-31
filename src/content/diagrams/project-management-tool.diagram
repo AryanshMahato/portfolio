@@ -1,0 +1,37 @@
+// Project Management Tool.
+diagram "Project Management Tool" {
+  highlightOnHover: true
+  // No group and larger labels: otherwise the phone layout misses the 11px floor.
+  fontSize: 15
+  steps: scroll
+}
+
+node users "Managers, tech leads and leadership" { radius: 10, hover: "The three personas using the tool" }
+node web "Web app" { radius: 10, hover: "Dashboards, task boards, resource plans and P/L graphs" }
+node api "API" { hover: "Business logic, validation and role checks" }
+node auth "Auth and roles" { hover: "Sign-in and role-based access to every module" }
+node projects "Projects and tasks" { hover: "Projects, tasks and RAID logs" }
+node resources "Resources" { hover: "Allocation, utilisation and availability" }
+node finance "Accounting and P/L" { hover: "Financial data and P/L aggregation" }
+node audits "Audits and feedback" { hover: "Audits, feedback and the change history" }
+node db "Database" { shape: cylinder, hover: "Projects, tasks, allocations, financials and audit trail" }
+
+users -> web "use the tool"
+web -> api "API calls"
+api -> auth "check identity and role"
+api -> projects "tasks and RAID logs"
+api -> resources "allocations"
+api -> finance "P/L and accounting"
+api -> audits "audits and feedback"
+projects -> audits "change recorded" { flow: event }
+resources -> audits "change recorded" { flow: event }
+finance -> audits "change recorded" { flow: event }
+projects -> db "read and write"
+resources -> db "read and write"
+finance -> db "read and aggregate"
+audits -> db "append history"
+
+step "Three personas, one tool" { users, web }
+step "Access by role" { api, auth }
+step "Everything a project needs" { projects, resources, finance, db }
+step "Accountable by design" { audits }

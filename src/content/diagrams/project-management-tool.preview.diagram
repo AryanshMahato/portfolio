@@ -1,0 +1,16 @@
+// Project Management Tool (home preview).
+diagram "Project Management Tool" {
+  highlightOnHover: true
+  labels: none
+}
+
+node pms "pms" { radius: 10, hover: "Project managers running their projects" }
+node web "web app" { radius: 10, hover: "Tasks, resources and graphs in one place" }
+node api "api" { hover: "Business logic for tasks, resources and P/L" }
+node store "data store" { shape: cylinder, hover: "Projects, tasks and resource allocations" }
+node reports "p/l reports" { hover: "P/L graphs for leadership reviews" }
+
+pms -> web
+web -> api
+api -> store
+api -> reports

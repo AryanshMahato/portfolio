@@ -1,0 +1,16 @@
+export { achievements } from "./achievements";
+export { blogPage } from "./blog";
+export { certifications } from "./certifications";
+export { contact } from "./contact";
+export { experience } from "./experience";
+export { home } from "./home";
+export { process } from "./process";
+export { profile } from "./profile";
+export { projects } from "./projects";
+export { resumes, resumesPage } from "./resumes";
+export { services } from "./services";
+export { skills } from "./skills";
+export { socials } from "./socials";
+export type * from "./types";
+export { uses, usesPage } from "./uses";
+export { work } from "./work";

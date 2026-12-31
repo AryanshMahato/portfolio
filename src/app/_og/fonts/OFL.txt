@@ -1,0 +1,4 @@
+The fonts in this folder are licensed under the SIL Open Font License, Version 1.1:
+Inter Tight (Copyright The Inter Project Authors), IBM Plex Sans and IBM Plex Mono
+(Copyright IBM Corp.). Full licence text: https://openfontlicense.org/open-font-license-official-text/
+Downloaded from Google Fonts by scripts/vendor-og-fonts.ts.

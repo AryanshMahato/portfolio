@@ -1,0 +1,52 @@
+// Kitchen sink: every shape, image placement, packet type, nested group, a pin and steps.
+// Open it in the preview: bun run diagram:preview packages/diagram/fixtures/kitchen-sink.diagram
+diagram "Order pipeline (demo)" {
+  direction: right
+  phone: down
+  gap: 40
+  layerGap: 70
+  highlightOnHover: true
+  hoverAt: right           // where hover notes appear: right, left, top, bottom
+  hoverAnchor: node        // beside the node, or beside the cursor
+  steps: hover             // light a step while its card is hovered, focused or tapped
+}
+
+node shop    "Storefront"       { shape: rectangle, w: 150, h: 52, radius: 14, image: logo:react left,
+                                  hover: "Customer-facing web app" }
+node gw      "API gateway"      { image: logo:go top, hover: "Routes every request to a service" }
+node auth    "Auth"             { shape: circle, r: 38, image: logo:auth0 top, hover: "Issues and checks tokens",
+                                  hoverAt: top }
+node router  "Router"           { shape: triangle, w: 96, h: 84, hover: "Picks a worker pool per order type" }
+node workers "Worker pool"      { shape: square, size: 92, image: logo:docker background,
+                                  hover: "Containers that process orders in parallel",
+                                  hoverAnchor: cursor, hoverAt: bottom }
+node queue   "Order events"     { style: accent, image: logo:apachekafka left, hover: "Durable event log",
+                                  hoverAt: bottom }
+node db      "Orders DB"        { shape: cylinder, w: 128, h: 70, image: logo:postgresql top,
+                                  hover: "Orders and their states", hoverAnchor: cursor }
+node cache   "Cache"            { shape: cylinder, w: 96, h: 52, image: logo:redis left, hover: "Hot carts and sessions" }
+node pay     "Payment provider" { style: external, image: logo:stripe right, hover: "External card processing",
+                                  hoverAt: left }
+node dash    "Dashboards"       { image: logo:grafana bottom, highlightOnHover: false,
+                                  hover: "Live order metrics (no highlight)" }
+
+group backend "Backend" { gw, auth, queue, processing }
+group processing "Processing" { router, workers }
+
+shop -> gw "HTTPS"
+gw <-> auth "verify token"        { flow: request, speed: 1.8 }
+gw -> queue "order placed"        { flow: event }
+queue -> router "consume"         { flow: stream }
+router -> workers "dispatch"
+workers -> db "write order"
+workers <-> pay "charge"
+gw -> cache "read cart"
+db -> dash "metrics"              { flow: stream, color: accent2, count: 3 }
+cache -- db
+
+pin cache at 2, 2
+
+step "Place an order"  { shop, gw, auth }
+step "Queue it"        { queue }
+step "Process it"      { router, workers, pay }
+step "Store and watch" { db, cache, dash }

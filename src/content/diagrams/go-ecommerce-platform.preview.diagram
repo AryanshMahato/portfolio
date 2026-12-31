@@ -1,0 +1,21 @@
+// Go E-commerce Platform (home preview).
+diagram "Go E-commerce Platform" {
+  highlightOnHover: true
+  labels: none
+}
+
+node shop "storefront" { radius: 10, hover: "Customer-facing store" }
+node gateway "gateway" { hover: "Routes requests to Go services" }
+node catalog "catalog" { hover: "Products and pricing" }
+node checkout "checkout" { hover: "Cart and order placement" }
+node payments "payments" { hover: "Payment integration" }
+node pg "postgresql" { shape: cylinder, hover: "Orders, products and carts" }
+node psp "payment provider" { style: external, hover: "External payment gateway" }
+
+shop -> gateway
+gateway -> catalog
+gateway -> checkout
+checkout -> payments
+catalog -> pg
+checkout -> pg
+payments -> psp

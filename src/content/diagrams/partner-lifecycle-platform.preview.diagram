@@ -1,0 +1,18 @@
+// Partner Lifecycle Platform (home preview).
+diagram "Partner Lifecycle Platform" {
+  highlightOnHover: true
+  labels: none
+}
+
+node web "react app" { radius: 10, hover: "Partner-facing React frontend" }
+node api "nestjs api" { hover: "NestJS services running on EKS" }
+node argocd "argocd" { style: external, hover: "Deploys releases through GitOps" }
+node rds "rds" { shape: cylinder, hover: "Relational data on Amazon RDS" }
+node s3 "s3" { shape: cylinder, hover: "Files and documents on Amazon S3" }
+
+group eks "AWS EKS" { api }
+
+web -> api
+api -> rds
+api -> s3
+argocd -> api { flow: event }

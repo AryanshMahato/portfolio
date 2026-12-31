@@ -1,0 +1,156 @@
+/*
+ * @aryansh/diagram stylesheet. Hosts set the colours through these custom properties:
+ * --dg-fg, --dg-muted, --dg-line, --dg-panel, --dg-bg, --dg-accent, --dg-accent-2.
+ * Everything sits in the `diagram` layer: a host orders it among its own layers, and its
+ * unlayered rules win over these.
+ */
+@layer diagram {
+  .dg-root {
+    position: relative;
+    container-type: inline-size;
+  }
+  .dg-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+  .dg-wide {
+    display: none;
+  }
+
+  .dg-group {
+    fill: color-mix(in srgb, var(--dg-panel) 35%, transparent);
+    stroke: var(--dg-line);
+    stroke-dasharray: 10 3 2 3;
+  }
+  .dg-group-label {
+    fill: var(--dg-muted);
+    letter-spacing: 0.04em;
+  }
+  .dg-edge {
+    fill: none;
+    stroke: var(--dg-line);
+    stroke-width: 1.5;
+    transition:
+      opacity 0.2s,
+      stroke 0.2s;
+  }
+  .dg-undirected {
+    stroke-dasharray: 3 4;
+  }
+  .dg-arrow {
+    fill: var(--dg-muted);
+  }
+  .dg-elabel {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  [data-dg-labels="always"] .dg-elabel,
+  .dg-dim .dg-elabel.is-on {
+    opacity: 1;
+  }
+  .dg-elabel rect {
+    fill: var(--dg-bg);
+    stroke: var(--dg-line);
+  }
+  .dg-elabel-text {
+    fill: var(--dg-muted);
+  }
+  .dg-shape {
+    fill: var(--dg-panel);
+    stroke: var(--dg-line);
+    stroke-width: 1.3;
+    transition: stroke 0.2s;
+  }
+  .dg-shape-line {
+    fill: none;
+    stroke: var(--dg-line);
+    stroke-width: 1.3;
+  }
+  .dg-label {
+    fill: var(--dg-fg);
+  }
+  .dg-img {
+    fill: var(--dg-fg);
+    opacity: 0.9;
+  }
+  .dg-img-bg {
+    opacity: 0.08;
+  }
+  .dg-style-accent .dg-shape {
+    stroke: var(--dg-accent);
+  }
+  .dg-style-muted .dg-shape {
+    stroke: var(--dg-line);
+    fill: transparent;
+  }
+  .dg-style-external .dg-shape {
+    stroke-dasharray: 5 4;
+  }
+
+  /* Interaction (added by enhance()). */
+  .dg-node[tabindex] {
+    cursor: pointer;
+    outline: none;
+  }
+  .dg-node[tabindex]:hover .dg-shape,
+  .dg-node:focus-visible .dg-shape {
+    stroke: var(--dg-accent);
+    stroke-width: 2;
+  }
+  .dg-dim .dg-node,
+  .dg-dim .dg-edge,
+  .dg-dim .dg-packet,
+  .dg-dim .dg-group,
+  .dg-dim .dg-group-label {
+    opacity: 0.18;
+    transition: opacity 0.2s;
+  }
+  .dg-dim .is-on {
+    opacity: 1;
+  }
+  .dg-dim .dg-edge.is-on {
+    stroke: var(--dg-accent);
+  }
+  .dg-dim .dg-node.is-on .dg-shape {
+    stroke: var(--dg-accent);
+  }
+  .dg-note {
+    position: absolute;
+    z-index: 4;
+    max-width: 280px;
+    pointer-events: none;
+    background: var(--dg-panel);
+    border: 1px solid var(--dg-accent);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--dg-fg);
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.3);
+  }
+  .dg-note b {
+    display: block;
+    color: var(--dg-accent);
+    margin-bottom: 2px;
+  }
+  [data-dg-step] {
+    cursor: pointer;
+  }
+  [data-dg-step].is-on {
+    border-color: var(--dg-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dg-packets {
+      display: none;
+    }
+    .dg-edge,
+    .dg-elabel,
+    .dg-shape,
+    .dg-dim .dg-node {
+      transition: none;
+    }
+  }
+}

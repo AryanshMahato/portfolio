@@ -1,0 +1,37 @@
+// A dense fan-out: one API calling four services that all record changes and share a store.
+diagram "Fan-out (test)" {
+  highlightOnHover: true
+  steps: scroll
+}
+
+node users  "Managers, tech leads and leadership" { radius: 12, hover: "Three personas" }
+node web    "Web app"            { radius: 12, hover: "Dashboards and boards" }
+node api    "API"                { hover: "Business logic and role checks" }
+node auth   "Auth and roles"     { hover: "Sign-in and roles" }
+node tasks  "Projects and tasks" { hover: "Projects, tasks and logs" }
+node people "Resources"          { hover: "Allocation and availability" }
+node money  "Accounting"         { hover: "Financial data" }
+node audit  "Audits and feedback" { style: accent, hover: "Change history" }
+node db     "Database"           { shape: cylinder, hover: "Everything persisted" }
+
+group backend "Backend" { api, auth, tasks, people, money, audit }
+
+users -> web "use the tool"
+web -> api "API calls"
+api <-> auth "check identity and role"
+api -> tasks "tasks and logs"
+api -> people "allocations"
+api -> money "P/L and accounting"
+api -> audit "audits and feedback"
+tasks -> audit "change recorded"  { flow: event }
+people -> audit "change recorded" { flow: event }
+money -> audit "change recorded"  { flow: event }
+tasks -> db "read and write"
+people -> db "read and write"
+money -> db "read and aggregate"
+audit -> db "append history"      { flow: stream }
+
+step "Personas" { users, web }
+step "Access"   { api, auth }
+step "Domains"  { tasks, people, money, db }
+step "Audit"    { audit }

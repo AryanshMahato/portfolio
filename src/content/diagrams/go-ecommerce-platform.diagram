@@ -1,0 +1,35 @@
+// Go E-commerce Platform.
+diagram "Go E-commerce Platform" {
+  highlightOnHover: true
+  // Larger labels so the phone layout meets the 11px floor.
+  fontSize: 14
+  groupSize: 13
+  steps: scroll
+}
+
+node shop "Storefront" { radius: 10, hover: "Customer-facing store" }
+node gateway "API gateway" { hover: "Routes requests to Go services" }
+node catalog "Catalog service" { hover: "Products and pricing" }
+node cart "Cart service" { hover: "Shopping carts" }
+node checkout "Checkout service" { hover: "Order placement and order states" }
+node payments "Payment service" { hover: "Idempotent payment handling" }
+node pg "PostgreSQL" { shape: cylinder, hover: "Products, carts and orders" }
+node psp "Payment provider" { style: external, hover: "External payment gateway" }
+
+group go-services "Go services" { gateway, catalog, cart, checkout, payments }
+
+shop -> gateway "HTTP"
+gateway -> catalog "gRPC"
+gateway -> cart "gRPC"
+gateway -> checkout "gRPC"
+checkout -> cart "read cart"
+checkout -> payments "charge order"
+payments -> psp "process payment"
+psp -> payments "payment result (webhook)" { flow: event }
+catalog -> pg "read and write"
+cart -> pg "read and write"
+checkout -> pg "read and write"
+
+step "The storefront" { shop, gateway }
+step "Browsing and carts" { catalog, cart, pg }
+step "Checkout and payment" { checkout, payments, psp }

@@ -1,0 +1,38 @@
+MIT License
+
+Copyright (c) 2026 Aryansh Mahato
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Scope
+
+The MIT terms above cover the code: everything in this repository except the
+content and the third-party files listed below.
+
+Content: everything in src/content/ (including the case studies, the diagrams
+and the text and data the résumés are built from) and the generated résumé
+files are Copyright (c) 2026 Aryansh Mahato, all rights reserved. They describe
+a real person's career and may not be republished or reused, in whole or in
+part, without written permission.
+
+Third-party files keep their own licences, as stated in their notices:
+src/icons/devicon.ts, src/icons/uses-vendored.ts and
+src/app/_og/fonts/ (the fonts, under the SIL Open Font License in OFL.txt).

@@ -1,0 +1,167 @@
+# A release/YYYY-MM-DD tag runs the full checks, stages a production build on Vercel (domain held
+# back), compares the résumés with the live ones, runs Lighthouse and writes a draft GitHub
+# Release. The owner then clicks Promote in Vercel and Publish on the draft. See docs/releasing.md.
+name: release
+
+on:
+  push:
+    tags: ["release/*"]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # staged: production build without the domain (Promote does not rebuild).
+  # preview: fallback if Vercel refuses --skip-domain (Promote rebuilds from the same commit).
+  STAGE_MODE: staged
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check the tag name
+        run: |
+          if ! echo "$TAG" | grep -Eq '^release/[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]+)?$'; then
+            echo "::error::$TAG is not release/YYYY-MM-DD or release/YYYY-MM-DD-N"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - run: bun run check:workflows
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:e2e
+        env:
+          CI: "true"
+
+  stage:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      # A clean checkout, so no local build output is uploaded; Vercel builds it with the
+      # project's own environment variables.
+      - uses: actions/checkout@v4
+      - run: npm install --global vercel@latest
+      - id: deploy
+        name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ "$STAGE_MODE" = "staged" ]; then
+            url=$(vercel deploy --prod --skip-domain --yes --token "$VERCEL_TOKEN")
+          else
+            url=$(vercel deploy --yes --token "$VERCEL_TOKEN")
+          fi
+          echo "Staged at $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Check aryansh.dev was not assigned
+        if: env.STAGE_MODE == 'staged'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          info=$(vercel inspect "$URL" 2>&1)
+          echo "$info"
+          if echo "$info" | grep -Eq '(^|[[:space:]/])(www\.)?aryansh\.dev([[:space:]/]|$)'; then
+            echo "::error::Vercel assigned aryansh.dev to this build although it was staged with --skip-domain. It is live now: use Instant Rollback in Vercel, then switch STAGE_MODE to preview (docs/releasing.md)."
+            exit 1
+          fi
+
+  compare:
+    # Reads the staged build's résumés (they carry the phone from Vercel's environment), so it
+    # compares exactly what will ship.
+    needs: [verify, stage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: bun scripts/compare-resumes.ts
+        env:
+          STAGED_URL: ${{ needs.stage.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compare
+          path: release-out/
+
+  lighthouse:
+    needs: stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - name: Lighthouse on the staged build
+        env:
+          URL: ${{ needs.stage.outputs.url }}
+          # Optional: only needed once Deployment Protection is on.
+          LIGHTHOUSE_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          mkdir -p release-out
+          slug=$(bun -e 'import { flagships } from "./src/lib/projects"; console.log(flagships()[0].slug)')
+          status=0
+          bun scripts/lighthouse.ts "$URL/" --staged --out release-out/lighthouse-1-home.json || status=1
+          bun scripts/lighthouse.ts "$URL/work/$slug" --staged --out release-out/lighthouse-2-case-study.json || status=1
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: release-out/
+          if-no-files-found: ignore
+
+  draft:
+    needs: [stage, compare, lighthouse]
+    if: ${{ always() && needs.stage.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-out
+          merge-multiple: true
+      - run: bun scripts/release-notes.ts
+        env:
+          STAGED_URL: ${{ needs.stage.outputs.url }}
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          assets=(release-out/*.png release-out/*.diff)
+          gh release create "$TAG" --draft --title "$TAG" --notes-file release-out/notes.md "${assets[@]}"
